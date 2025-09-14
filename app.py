@@ -241,6 +241,13 @@ class TimeTrackerApp(ctk.CTk):
     
     def _update_timer(self):
         """Update the timer display"""
+        # Check for day/month changes first
+        day_changed, month_changed = self.timer._check_day_month_change()
+        if day_changed:
+            self.status_label.configure(text="Day changed - Daily timers reset")
+            # Force UI refresh to update timer displays
+            self._refresh_ui()
+        
         current_task_id = self.timer.get_current_task_id()
         
         # Update all task times in the list
@@ -269,7 +276,7 @@ class TimeTrackerApp(ctk.CTk):
                     self.status_label.configure(
                         text=f"Tracking time for: {current_task.name}"
                     )
-                else:
+                elif not day_changed and not month_changed:  # Don't overwrite day/month change message
                     self.status_label.configure(text="Ready")
             else:
                 # Reset displays if task no longer exists
@@ -277,7 +284,8 @@ class TimeTrackerApp(ctk.CTk):
         else:
             # Reset displays if no current task
             self._reset_timer_displays()
-            self.status_label.configure(text="Ready")
+            if not day_changed and not month_changed:  # Don't overwrite day/month change message
+                self.status_label.configure(text="Ready")
         
         # Schedule the next update
         self.after(1000, self._update_timer)

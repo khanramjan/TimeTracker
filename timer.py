@@ -190,6 +190,13 @@ class Timer:
         """Get the daily accumulated time for a specific task"""
         return self.get_accumulated_time(task_id)
         
+    def reset_task_time(self, task_id):
+        """Reset the daily accumulated time for a specific task"""
+        if task_id in self.task_accumulated_seconds:
+            self.task_accumulated_seconds[task_id] = 0
+            return True
+        return False
+        
     def _check_day_month_change(self):
         """Check if day or month has changed and reset appropriate counters"""
         now = datetime.now()
@@ -268,14 +275,20 @@ class Timer:
                 
             # Check if the day has changed since last save
             today = datetime.now()
+            day_changed = False
+            month_changed = False
+            
+            # Check for day change
             if today.day != state.get("day") or today.month != state.get("month") or today.year != state.get("year"):
                 # Reset daily counters if day changed
-                if today.day != state.get("day"):
+                if today.day != state.get("day") or today.month != state.get("month") or today.year != state.get("year"):
                     state["daily_time"] = {}
+                    day_changed = True
                 
                 # Reset monthly counters if month changed
                 if today.month != state.get("month") or today.year != state.get("year"):
                     state["monthly_time"] = {}
+                    month_changed = True
             
             # Restore state
             self.task_accumulated_seconds = state.get("daily_time", {})
@@ -288,6 +301,12 @@ class Timer:
             self.current_month = today.month
             self.current_year = today.year
             
+            # Log change detection
+            if day_changed:
+                print(f"Day changed: Reset daily timers")
+            if month_changed:
+                print(f"Month changed: Reset monthly timers")
+                
             return True
         except (json.JSONDecodeError, KeyError, FileNotFoundError):
             # If any error occurs, use default values

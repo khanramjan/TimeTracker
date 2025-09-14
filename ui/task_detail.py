@@ -35,15 +35,32 @@ class TaskDetail(ctk.CTkFrame):
         self.today_label.grid(row=1, column=0, padx=10, pady=(10, 10), sticky="n")
 
         # Timer controls (directly under the time label)
+        # Create a frame to hold the buttons side by side
+        timer_controls_frame = ctk.CTkFrame(self, fg_color="transparent")
+        timer_controls_frame.grid(row=2, column=0, padx=10, pady=(0,10), sticky="n")
+        
         self.timer_btn = ctk.CTkButton(
-            self,
+            timer_controls_frame,
             text="Start Timer",
             width=140,
             height=40,
             font=("Roboto", 18, "bold"),
             command=self._toggle_timer
         )
-        self.timer_btn.grid(row=2, column=0, padx=10, pady=(0,10), sticky="n")
+        self.timer_btn.grid(row=0, column=0, padx=(0,5), pady=0)
+        
+        # Add reset button
+        self.reset_btn = ctk.CTkButton(
+            timer_controls_frame,
+            text="Reset Timer",
+            width=140,
+            height=40,
+            font=("Roboto", 18, "bold"),
+            fg_color="#BF616A",
+            hover_color="#a53d2f",
+            command=self._reset_timer
+        )
+        self.reset_btn.grid(row=0, column=1, padx=(5,0), pady=0)
 
         # Stats frame for weekly/monthly (horizontal row)
         self.stats_frame = ctk.CTkFrame(self, fg_color="transparent")
@@ -99,16 +116,26 @@ class TaskDetail(ctk.CTkFrame):
         stats = self.task_manager.database.get_monthly_stats(month, year)
         task_stats = stats['tasks'].get(self.current_task.id)
         
+        # Get today's accumulated time for this task (which might not be in the database yet)
+        today_seconds = self.timer.get_task_time(self.current_task.id)
+        
         # Ensure proper time format for monthly stats
         if task_stats and 'time' in task_stats:
             # Convert to seconds then to HH:MM:SS format
             if isinstance(task_stats['time'], td):
                 seconds = task_stats['time'].total_seconds()
+                # Add today's time if this is a new day and not already in logs
+                if today_seconds > 0:
+                    seconds += today_seconds
                 monthly_time = str(timedelta(seconds=int(seconds)))
             else:
                 monthly_time = str(task_stats['time'])
         else:
-            monthly_time = "00:00:00"
+            # If no monthly stats in logs, use today's time
+            if today_seconds > 0:
+                monthly_time = str(timedelta(seconds=int(today_seconds)))
+            else:
+                monthly_time = "00:00:00"
             
         self.monthly_label.configure(text=f"Monthly: {monthly_time}")
 
@@ -117,16 +144,26 @@ class TaskDetail(ctk.CTkFrame):
         stats = self.task_manager.database.get_weekly_stats(start_of_week)
         task_stats = stats['tasks'].get(self.current_task.id)
         
+        # Get today's accumulated time for this task (which might not be in the database yet)
+        today_seconds = self.timer.get_task_time(self.current_task.id)
+        
         # Ensure proper time format for weekly stats
         if task_stats and 'time' in task_stats:
             # Convert to seconds then to HH:MM:SS format
             if isinstance(task_stats['time'], td):
                 seconds = task_stats['time'].total_seconds()
+                # Add today's time if this is a new day and not already in logs
+                if today_seconds > 0:
+                    seconds += today_seconds
                 weekly_time = str(timedelta(seconds=int(seconds)))
             else:
                 weekly_time = str(task_stats['time'])
         else:
-            weekly_time = "00:00:00"
+            # If no weekly stats in logs, use today's time
+            if today_seconds > 0:
+                weekly_time = str(timedelta(seconds=int(today_seconds)))
+            else:
+                weekly_time = "00:00:00"
             
         self.weekly_label.configure(text=f"Weekly: {weekly_time}")
 
@@ -258,6 +295,31 @@ class TaskDetail(ctk.CTkFrame):
         state = "normal" if enabled else "disabled"
         self.today_label.configure(state=state)
         self.timer_btn.configure(state=state)
+        self.reset_btn.configure(state=state)
+    
+    def _reset_timer(self):
+        """Reset the daily accumulated time for the current task"""
+        if not self.current_task:
+            return
+            
+        # First stop the timer if it's running for this task
+        if self.timer.is_running and self.timer.get_current_task_id() == self.current_task.id:
+            self.timer.stop()
+            
+        # Reset the accumulated time for this task
+        self.timer.reset_task_time(self.current_task.id)
+            
+        # Update the display
+        self._update_time_label()
+        self._update_timer_button()
+        self._update_stats_labels()
+        
+        # Save the timer state
+        self.timer.save_timer_state()
+        
+        # Call callback if set to refresh the task list
+        if self.on_task_updated_callback:
+            self.on_task_updated_callback()
     
     def set_on_task_updated(self, callback):
         """Set the callback for when a task is updated"""
