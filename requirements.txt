@@ -1,0 +1,4 @@
+# CustomTkinter
+customtkinter==5.2.1
+pillow==10.0.1
+tkcalendar==1.6.1
