@@ -1,53 +1,107 @@
-# Time Tracker App
+# TimeTracker
 
-A Windows desktop application built with Python and CustomTkinter for tracking time spent on different tasks.
+<img src="https://img.shields.io/badge/Python-3.7+-blue.svg" alt="Python Version"> <img src="https://img.shields.io/badge/Platform-Windows-brightgreen.svg" alt="Platform">
 
-## Features
+TimeTracker is a desktop application designed to help you monitor and manage time spent on different tasks and projects. Built with Python and CustomTkinter, it provides a clean, modern interface for efficient time management.
 
-- Create, edit, and delete tasks
-- Start and stop timer for tracking work time on tasks
-- View daily and monthly time tracking statistics
-- Data persistence - your tasks and time logs are saved locally
+## ✨ Features
 
-## Requirements
+- **Task Management** - Create, edit and delete tasks with custom colors
+- **Time Tracking** - Start and stop timers for precise time measurement
+- **Statistics & Reports** - View daily, weekly and monthly time summaries
+- **Data Persistence** - All data is saved locally with JSON storage
+- **Modern UI** - Clean and intuitive interface using CustomTkinter
+
+## 📋 Requirements
 
 - Python 3.7+
 - CustomTkinter
-- Pillow
+- Pillow (PIL)
 - tkcalendar
 
-## Installation
+## 🚀 Installation
 
-1. Clone this repository or download the source code
-2. Install the required packages:
+### Option 1: Download the Executable
 
-```
-pip install customtkinter pillow tkcalendar
-```
+1. Download the latest TimeTracker installer from the Releases section
+2. Run the installer and follow the prompts
 
-3. Run the application:
+### Option 2: Run from Source
 
-```
+```bash
+# Clone the repository
+git clone https://github.com/khanramjan/TimeTracker.git
+
+# Navigate to the project directory
+cd TimeTracker
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Run the application
 python main.py
 ```
 
-## Usage
+## 🔧 Usage
 
-1. Add tasks using the "Add Task" button
-2. Select a task from the list and use the Start/Stop button to track your time
-3. View your daily and monthly statistics in the Stats tab
-4. All your data is automatically saved to a local file
+1. **Creating Tasks**
+   - Click the "+" button to add a new task
+   - Fill in the task details and select a color
 
-## Project Structure
+2. **Tracking Time**
+   - Select a task from the list
+   - Click the "Start Timer" button to begin tracking
+   - Click "Stop Timer" when you're finished
 
-- `main.py` - Entry point for the application
-- `app.py` - Main application class
-- `task_manager.py` - Task management functionality
-- `timer.py` - Timer functionality
-- `database.py` - Data persistence functionality
-- `ui/` - UI components
-- `data/` - Directory where data is stored
+3. **Viewing Statistics**
+   - Navigate to the "Stats" tab
+   - View daily, weekly, or monthly time breakdowns
 
-## License
+## 📁 Project Structure
 
-This project is open-source, feel free to modify and distribute as needed.
+```
+TimeTracker/
+├── app.py             # Main application window
+├── database.py        # Data storage and retrieval
+├── main.py            # Entry point
+├── task_manager.py    # Task management logic
+├── timer.py           # Timer functionality
+├── ui/                # UI components
+│   ├── task_list.py   # Task list view
+│   ├── task_detail.py # Task detail view
+│   ├── task_dialog.py # Task creation/editing dialog
+│   └── stats_view.py  # Statistics view
+└── data/              # Data storage directory
+```
+
+## 🛠️ Building the Executable
+
+The application can be built into a standalone executable using PyInstaller:
+
+```bash
+# Install PyInstaller if needed
+pip install pyinstaller
+
+# Build the executable
+pyinstaller --onefile --windowed --name "TimeTracker" --icon timetracker_icon.ico --noconsole main.py
+```
+
+## 🤝 Contributing
+
+Contributions are welcome! Please feel free to submit a Pull Request.
+
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add some amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+## 📄 License
+
+This project is released under the MIT License.
+
+## 📞 Contact
+
+Ramjan Khan - [@khanramjan](https://github.com/khanramjan)
+
+Project Link: [https://github.com/khanramjan/TimeTracker](https://github.com/khanramjan/TimeTracker)
